@@ -1,0 +1,32 @@
+[package]
+name = "bedrock-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+specta.workspace = true
+rusqlite.workspace = true
+pulldown-cmark.workspace = true
+nucleo-matcher.workspace = true
+grep-searcher.workspace = true
+grep-regex.workspace = true
+grep-matcher.workspace = true
+rayon.workspace = true
+diffy.workspace = true
+blake3.workspace = true
+serde-saphyr.workspace = true
+chrono.workspace = true
+globset.workspace = true
+lz-str.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

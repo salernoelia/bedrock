@@ -1,0 +1,20 @@
+[package]
+name = "tauri-plugin-bedrock-native"
+description = "Platform glue for Bedrock's mobile shell: webview scrolling and the keyboard."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+links = "tauri-plugin-bedrock-native"
+
+# Swift bindings need extern declarations, so this crate does not take the workspace's unsafe ban.
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+
+[dependencies]
+tauri = { version = "=2.13.1" }
+
+[build-dependencies]
+tauri-plugin = { version = "=2.8.1", features = ["build"] }

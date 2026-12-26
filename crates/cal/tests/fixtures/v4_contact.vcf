@@ -1,0 +1,15 @@
+BEGIN:VCARD
+VERSION:4.0
+PRODID:-//Example//Contacts 2.0//EN
+UID:urn:uuid:4fbe8971-0bc3-424c-9c26-36c3e1eff6b1
+KIND:individual
+FN:Jane Q. Public
+N:Public;Jane;Q.;;
+EMAIL;TYPE=work;PREF=1:jane@example.invalid
+TEL;VALUE=uri;TYPE="cell,voice":tel:+49-30-1234567
+BDAY:--0415
+CATEGORIES:Colleagues
+PHOTO:data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUl
+ EQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==
+X-CUSTOM;X-PARAM=a:kept as is
+END:VCARD

@@ -1,0 +1,418 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+/* No double-tap zoom anywhere; pinch is blocked by the viewport and in main.ts. */
+html,
+body {
+  overscroll-behavior: none;
+}
+html {
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  background: var(--bg-secondary);
+  color: var(--text);
+  font: var(--size-ui) / var(--line-ui) var(--font-ui);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  /* A long press opens the app's menu, not the system's preview of a link or image. */
+  -webkit-touch-callout: none;
+  overscroll-behavior: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* Chrome (titles, labels, dates, buttons) never selects; only text you type or write does: fields and
+   the note body. A drag that starts in the editor therefore cannot spill into the UI around it. */
+input,
+textarea,
+[contenteditable="true"] {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Desktop only: touch screens keep their own overlay scrollbars. */
+:root:not([data-touch]) ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+:root:not([data-touch]) ::-webkit-scrollbar-thumb {
+  background: var(--bg-active);
+  border-radius: var(--radius-surface);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.faint {
+  color: var(--text-faint);
+}
+
+mark {
+  background: var(--bg-highlight);
+  color: inherit;
+}
+
+/* Text helpers: one definition for truncation and secondary text everywhere. */
+.truncate {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.grow {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+.full {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+/* Trailing secondary text in rows and pickers: keeps its size up to half the row, then truncates. */
+.meta {
+  flex: none;
+  max-width: 40%;
+  min-width: 0;
+  color: var(--text-faint);
+  font-size: var(--size-small);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.meta.full {
+  flex: 1 1 100%;
+  max-width: none;
+}
+
+/* Shared controls: one definition for buttons and fields in views and dialogs. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  flex-shrink: 0;
+  height: var(--control);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-control);
+  border: var(--border) solid var(--border-color);
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+.btn.primary {
+  background: var(--accent);
+  color: var(--text-on-accent);
+  border-color: transparent;
+  font-weight: var(--weight-strong);
+}
+.btn.primary:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+.btn:disabled {
+  opacity: 0.5;
+  filter: none;
+  cursor: default;
+}
+.btn.danger {
+  color: var(--danger);
+}
+.btn.ghost {
+  border-color: transparent;
+  background: none;
+  color: var(--text-muted);
+}
+.btn.ghost:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.btn.ghost.danger,
+.btn.ghost.danger:hover {
+  color: var(--danger);
+}
+.input {
+  height: var(--control);
+  border: var(--border) solid var(--border-color);
+  border-radius: var(--radius-control);
+  background: var(--bg-field);
+  padding: 0 var(--space-3);
+  min-width: 0;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.input.large {
+  height: var(--control-large);
+  font-size: var(--size-input);
+}
+.input:hover {
+  border-color: var(--border-strong);
+}
+.input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.input:disabled {
+  color: var(--text-faint);
+  border-color: var(--border-color);
+}
+.input::placeholder {
+  color: var(--text-faint);
+}
+textarea.input {
+  height: auto;
+  min-height: 132px;
+  padding: var(--space-2) var(--space-3);
+  resize: vertical;
+  line-height: var(--line-editor);
+}
+select.input {
+  appearance: none;
+  background-image: var(--select-arrow);
+  background-repeat: no-repeat;
+  background-position: right var(--space-2) center;
+  padding-right: var(--space-6);
+  text-overflow: ellipsis;
+}
+input[type="checkbox"] {
+  accent-color: var(--accent);
+  margin: 0;
+  width: var(--check);
+  height: var(--check);
+  flex: none;
+}
+/* A checkbox with its text label, as in bars and settings. */
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--control);
+  color: var(--text-muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+kbd {
+  font: inherit;
+  font-size: var(--size-small);
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+/* Dialog forms: label column, value column; rows never shrink, the body scrolls, actions stay pinned. */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  overflow-y: auto;
+  min-height: 0;
+  flex: 0 1 auto;
+}
+.form > * {
+  flex-shrink: 0;
+}
+.form-title {
+  font-weight: var(--weight-strong);
+  overflow-wrap: anywhere;
+}
+.form-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-height: var(--control);
+}
+.form-row > span:first-child {
+  flex: 0 0 var(--label-width);
+  line-height: var(--control);
+  color: var(--text-muted);
+  margin-right: var(--space-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.form-row > * {
+  flex-shrink: 0;
+}
+.form-row > .grow,
+.form-row > .input.grow {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+.form-row > input[type="checkbox"] {
+  margin-top: calc((var(--control) - var(--check)) / 2);
+}
+:root[data-phone] .form {
+  padding: var(--space-4);
+}
+:root[data-phone] .form-row {
+  flex-wrap: wrap;
+}
+:root[data-phone] .form-row > span:first-child {
+  flex-basis: 88px;
+}
+:root[data-phone] .form-row > .input:not(.grow) {
+  flex: 1 1 0;
+}
+:root[data-phone] .form-row > .input[type="date"] {
+  flex-grow: 2;
+}
+/* Lives beside the scrolling .form, never inside it, so it stays put. */
+.form-actions {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-6);
+}
+.form-actions > span {
+  display: flex;
+  gap: var(--space-2);
+}
+:root[data-phone] .form-actions {
+  padding: var(--space-3) var(--space-4);
+}
+/* Pills: list values, tags, reminders. One shape and height; variants only change color. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: var(--chip);
+  max-width: 100%;
+  min-width: 0;
+  padding: 0 var(--space-2);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--bg-chip);
+  color: var(--text);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.chip:has(.chip-remove) {
+  padding-right: 2px;
+}
+.chip-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: none;
+  background: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+button.chip-label {
+  cursor: pointer;
+}
+.chip-remove {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--chip) - var(--space-1));
+  height: calc(var(--chip) - var(--space-1));
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: currentColor;
+  opacity: 0.6;
+  cursor: pointer;
+}
+.chip-remove:hover {
+  opacity: 1;
+  background: var(--bg-chip-hover);
+}
+.chip.tag {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.chip.link .chip-label {
+  color: var(--accent-text);
+}
+.chip.link .chip-label:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+/* Bare value field in the properties: reads as text until focused. */
+.value-field {
+  flex: 1 1 48px;
+  min-width: 48px;
+  height: var(--chip);
+  padding: 0 var(--space-1);
+  border: none;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  outline: none;
+}
+.value-field:focus {
+  background: var(--bg-field);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.value-field::placeholder {
+  color: var(--text-faint);
+}
+.input.compact,
+.btn.compact {
+  height: var(--chip);
+  padding-left: var(--space-2);
+  padding-right: var(--space-2);
+}
+
+/* A note panel (properties, day tasks, mentions): the note's text column widened by --note-bleed on
+   each side, at any window width, so row padding for hover fills keeps text on the column. */
+.note-panel {
+  margin-inline: calc((100% - min(100%, var(--editor-width))) / 2 - var(--note-bleed));
+}
+
+/* Editor suggestions are pressed with a thumb on touch screens. */
+:root[data-touch] .cm-tooltip-autocomplete > ul > li {
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+}

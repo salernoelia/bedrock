@@ -1,0 +1,48 @@
+---
+import '@fontsource-variable/instrument-sans';
+import '../styles/site.css';
+
+interface Props {
+	source: string;
+}
+
+const { source } = Astro.props;
+const title = 'Bedrock, Markdown notes in your own folders';
+const description =
+	'A fast Markdown notebook for desktop and phone. Your notes stay plain files in your folders, with optional sync over WebDAV.';
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="theme-color" content="#efeeeb" />
+		<link rel="icon" type="image/png" href="/favicon.png" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={new URL('/', Astro.site)} />
+		<meta property="og:image" content={new URL('/hero.jpg', Astro.site)} />
+		<meta name="twitter:card" content="summary_large_image" />
+		<link rel="canonical" href={new URL('/', Astro.site)} />
+		<!-- Set before first paint, so reveals never flash and pages without scripts show everything. -->
+		<script is:inline>
+			document.documentElement.classList.add('js');
+		</script>
+	</head>
+	<body>
+		<header class="top">
+			<a class="wordmark" href="/"><img src="/favicon.png" alt="" width="30" height="30" />Bedrock</a>
+			<a class="pill small" href={source} rel="noopener">GitHub</a>
+		</header>
+		<slot />
+		<footer class="foot">
+			<span class="wordmark"><img src="/favicon.png" alt="" width="30" height="30" />Bedrock</span>
+			<a href={source} rel="noopener">GitHub</a>
+			<span>&copy; 2026 Elia Salerno</span>
+		</footer>
+	</body>
+</html>

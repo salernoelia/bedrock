@@ -1,0 +1,26 @@
+BEGIN:VCARD
+VERSION:3.0
+PRODID:-//Apple Inc.//iPhone OS 18.2//EN
+N:Appleseed;Johnny;;Dr.;Jr.
+FN:Dr. Johnny Appleseed Jr.
+ORG:Apple Inc.;Engineering;
+TITLE:Gardener
+item1.EMAIL;type=INTERNET;type=HOME;type=pref:johnny@example.invalid
+item1.X-ABLabel:_$!<Home>!$_
+item2.EMAIL;type=INTERNET:work@example.invalid
+item2.X-ABLabel:Orchard
+TEL;type=CELL;type=VOICE;type=pref:+1 (555) 010-0199
+item3.ADR;type=HOME;type=pref:;;1 Infinite Loop;Cupertino;CA;95014;United Sta
+ tes
+item3.X-ABADR:us
+item4.URL;type=pref:https\://example.invalid/orchard
+item4.X-ABLabel:_$!<HomePage>!$_
+BDAY;X-APPLE-OMIT-YEAR=1604:1604-04-15
+NOTE:Plants trees\, mostly apples.\nSecond line.
+CATEGORIES:Friends,Gardening
+PHOTO;ENCODING=b;TYPE=JPEG:/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHR
+ ofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAAB
+X-SOCIALPROFILE;type=twitter:https://twitter.com/johnny
+UID:0F5E1C2D-1111-4222-8333-944455556666
+X-IMAGETYPE:PHOTO
+END:VCARD

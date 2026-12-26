@@ -1,0 +1,37 @@
+# Local test servers for sync and CalDAV: `docker compose -f dev/compose.yaml up -d`.
+# Credentials below are throwaway values for these local containers only.
+#
+#   Nextcloud      http://localhost:8080   admin / admin
+#   Radicale       http://localhost:5232   any user, no password
+#   Plain WebDAV   http://localhost:8081   test / test   (folder URL: http://localhost:8081/)
+#
+# Point the sync integration tests at the local Nextcloud with
+#   BEDROCK_NC_URL=http://localhost:8080 BEDROCK_NC_USER=admin BEDROCK_NC_PASS=admin \
+#     cargo test -p bedrock-sync -- --ignored
+
+services:
+  nextcloud:
+    image: nextcloud:31-apache
+    ports: ["8080:80"]
+    environment:
+      SQLITE_DATABASE: nextcloud
+      NEXTCLOUD_ADMIN_USER: admin
+      NEXTCLOUD_ADMIN_PASSWORD: admin
+      NEXTCLOUD_TRUSTED_DOMAINS: localhost 127.0.0.1
+    volumes: [nextcloud:/var/www/html]
+
+  radicale:
+    image: tomsquest/docker-radicale:3.5.4.0
+    ports: ["5232:5232"]
+    volumes: [radicale:/data]
+
+  webdav:
+    image: rclone/rclone:1.71
+    command: serve webdav /data --addr :8080 --user test --pass test
+    ports: ["8081:8080"]
+    volumes: [webdav:/data]
+
+volumes:
+  nextcloud:
+  radicale:
+  webdav:

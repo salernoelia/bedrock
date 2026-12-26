@@ -1,0 +1,68 @@
+---
+/** The app icon as its four pieces, cut out of the artwork so each can move on its own. */
+interface Props {
+	/** Keeps clip ids apart when the stone appears twice. */
+	id: string;
+}
+
+const { id } = Astro.props;
+
+// Outline of each piece, and the direction it arrives from.
+const pieces = [
+	{
+		from: [-150, -190, -14],
+		d: 'M945 328Q940 320 920 324C870 325 830 335 790 355L590 472C520 515 470 575 440 650L380 818Q372 840 395 848C560 900 690 975 770 1080Q780 1092 795 1085C850 1055 910 1035 965 1022Q978 1015 972 1000C925 900 890 790 885 660C882 540 910 430 950 345Z',
+	},
+	{
+		from: [210, -130, 12],
+		d: 'M985 332Q968 328 962 345C930 430 910 540 910 640C912 780 940 900 985 1008Q990 1022 1005 1022C1180 1030 1330 1080 1440 1160L1560 1270Q1590 1290 1605 1270C1625 1220 1632 1170 1630 1115C1625 1050 1600 970 1555 790C1535 700 1480 600 1380 525L1060 350C1030 338 1005 332 985 332Z',
+	},
+	{
+		from: [-220, 110, 10],
+		d: 'M385 862Q368 858 360 875L310 1030C295 1095 295 1160 310 1205C320 1250 340 1290 440 1440C500 1520 570 1560 660 1578Q680 1580 690 1562C760 1420 800 1300 800 1200C800 1150 795 1130 785 1105C700 975 560 890 385 862Z',
+	},
+	{
+		from: [120, 220, -9],
+		d: 'M800 1105Q788 1112 795 1125C815 1180 810 1280 785 1360C760 1440 730 1510 702 1560Q698 1580 718 1583L1220 1608C1330 1610 1400 1570 1465 1490L1575 1335Q1588 1312 1570 1297C1480 1210 1380 1130 1250 1080C1150 1040 1050 1030 985 1038C920 1050 860 1075 800 1105Z',
+	},
+];
+---
+
+<svg class="stone" viewBox="290 315 1370 1320" aria-hidden="true">
+	<defs>
+		{pieces.map((piece, i) => <clipPath id={`${id}-${i}`}><path d={piece.d} /></clipPath>)}
+	</defs>
+	{
+		pieces.map((piece, i) => (
+			<g class="piece" style={`--x:${piece.from[0]}px;--y:${piece.from[1]}px;--r:${piece.from[2]}deg;--i:${i}`}>
+				<g clip-path={`url(#${id}-${i})`}>
+					<image href="/stone.webp" x="290" y="315" width="1370" height="1320" />
+				</g>
+			</g>
+		))
+	}
+</svg>
+
+<style>
+	.stone {
+		display: block;
+		width: 100%;
+		height: auto;
+		overflow: visible;
+		filter: drop-shadow(0 26px 22px rgb(21 23 26 / 0.28));
+	}
+
+	.piece {
+		transform-box: fill-box;
+		transform-origin: center;
+		animation: settle 1.6s cubic-bezier(0.2, 0.9, 0.15, 1) backwards;
+		animation-delay: calc(var(--i) * 80ms);
+	}
+
+	@keyframes settle {
+		from {
+			opacity: 0;
+			transform: translate(var(--x), var(--y)) rotate(var(--r));
+		}
+	}
+</style>

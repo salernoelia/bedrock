@@ -1,0 +1,67 @@
+[workspace]
+resolver = "3"
+members = ["crates/core", "crates/dav", "crates/sync", "crates/cal", "crates/native", "src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+dbg_macro = "deny"
+todo = "deny"
+
+[workspace.dependencies]
+bedrock-core = { path = "crates/core" }
+bedrock-dav = { path = "crates/dav" }
+bedrock-sync = { path = "crates/sync" }
+bedrock-cal = { path = "crates/cal" }
+
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+thiserror = "=2.0.21"
+specta = { version = "=2.0.0-rc.29", features = ["derive", "serde_json1", "chrono04"] }
+rusqlite = { version = "=0.44.0", features = ["bundled"] }
+pulldown-cmark = { version = "=0.13.6", default-features = false }
+nucleo-matcher = "=0.3.1"
+grep-searcher = "=0.1.18"
+grep-regex = "=0.1.15"
+grep-matcher = "=0.1.10"
+rayon = "=1.12.0"
+diffy = "=0.5.2"
+blake3 = "=1.8.9"
+reqwest = { version = "=0.13.5", default-features = false, features = ["rustls", "http2"] }
+quick-xml = "=0.42.0"
+notify = "=9.0.0"
+serde-saphyr = "=3.1.0"
+rrule = "=0.14.0"
+chrono = { version = "=0.4.46", features = ["serde"] }
+chrono-tz = "=0.10.4"
+tokio = { version = "=1.54.2", features = ["rt-multi-thread", "macros", "sync", "time", "fs"] }
+globset = "=0.4.22"
+lz-str = "=0.2.1"
+trash = "=5.4.2"
+tempfile = "=3.27.0"
+url = "=2.5.9"
+base64 = "=0.23.1"
+uuid = { version = "=1.29.3", features = ["v4"] }
+futures-util = "=0.3.34"
+hostname = "=0.4.2"
+sha1 = "=0.10.6"
+tokio-tungstenite = { version = "=0.30.0", default-features = false, features = ["connect", "__rustls-tls"] }
+rustls = { version = "=0.23.49", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
+rustls-platform-verifier = "=0.7.1"
+proptest = { version = "=1.12.0", default-features = false, features = ["std"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

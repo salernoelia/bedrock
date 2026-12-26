@@ -1,0 +1,681 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Phone from '../components/Phone.astro';
+import Stone from '../components/Stone.astro';
+import Window from '../components/Window.astro';
+import { demo } from '../../scripts/demo';
+import deskDark from '../assets/shots/desk-note-dark.webp';
+import deskLight from '../assets/shots/desk-note-light.webp';
+import deskSearch from '../assets/shots/desk-search.webp';
+import phoneAgenda from '../assets/shots/phone-agenda-light.webp';
+import phoneFiles from '../assets/shots/phone-files-light.webp';
+import phoneNote from '../assets/shots/phone-note-light.webp';
+import phoneNoteDark from '../assets/shots/phone-note-dark.webp';
+import phoneTasks from '../assets/shots/phone-tasks-light.webp';
+
+const SOURCE = 'https://github.com/salernoelia/bedrock';
+
+/** The very file the screenshots show, so the two cannot drift apart. */
+const path = 'Cabin/Cabin by the lake.md';
+const lines = (demo.files[path] ?? '').trimEnd().split('\n');
+const tone = (line: string) =>
+	line === '---' ? 'rule' : /^#{1,3} /.test(line) ? 'head' : /^(\w+:|\s+- )/.test(line) ? 'meta' : '';
+---
+
+<Layout source={SOURCE}>
+	<main>
+		<section class="hero">
+			<div class="mark" data-tilt><Stone id="hero" /></div>
+			<h1 class="display rise" style="--i:0">Your notes are<br />just files<span class="caret" aria-hidden="true"></span></h1>
+			<p class="lead rise" style="--i:1">Markdown notes in folders you own, synced between your desk and your pocket over WebDAV.</p>
+			<div class="actions rise" style="--i:2">
+				<a class="pill" href={SOURCE} rel="noopener">Get the source</a>
+				<a class="more" href="#files">Look inside</a>
+			</div>
+
+			<div class="stage rise" style="--i:3" data-scroll>
+				<div class="themed" data-themed>
+					<Window shot={deskLight} over={deskDark} alt="Bedrock on a computer: folders on the left, a note about a cabin, its outline on the right" eager />
+				</div>
+				<div class="stage-phone">
+					<Phone shot={phoneNoteDark} alt="The same note on a phone, in the dark theme" dark />
+				</div>
+			</div>
+			<div class="themes" role="group" aria-label="Screenshot theme">
+				<button type="button" aria-pressed="true" data-theme="light">Light</button>
+				<button type="button" aria-pressed="false" data-theme="dark">Dark</button>
+			</div>
+		</section>
+
+		<section id="files" class="files">
+			<div class="words" data-reveal>
+				<h2 class="headline">Open them with anything.</h2>
+				<p class="lead">Every note is a .md file in your folder. Obsidian reads the same ones.</p>
+			</div>
+			<div class="pair">
+				<figure class="file" data-reveal aria-label="The note as a plain text file">
+					<figcaption>{path}</figcaption>
+					<pre><code>{lines.map((line, i) => <span class={tone(line)} style={`--i:${i}`}>{line || ' '}</span>)}</code></pre>
+				</figure>
+				<div class="pair-phone" data-reveal style="--i:2">
+					<Phone shot={phoneNote} alt="That file opened in Bedrock: headings, links and checkboxes" />
+				</div>
+			</div>
+		</section>
+
+		<section class="search">
+			<div class="words centred" data-reveal>
+				<p class="figure"><span data-count="64">64</span><small>ms</small></p>
+				<h2 class="headline">To search 10,000 notes.</h2>
+				<p class="lead">Measured on a desktop PC, for one word, across 100 MB of text.</p>
+			</div>
+			<div class="search-shot" data-reveal style="--i:1">
+				<Window shot={deskSearch} alt="Searching for the word window, with every match highlighted" />
+			</div>
+		</section>
+
+		<section class="pocket">
+			<div class="words centred" data-reveal>
+				<h2 class="headline">The whole notebook, in one hand.</h2>
+				<p class="lead">Files, tasks and your week, a thumb away.</p>
+			</div>
+			<div class="trio">
+				<div data-reveal style="--i:1"><Phone shot={phoneFiles} alt="Folders and notes on a phone" /></div>
+				<div data-reveal><Phone shot={phoneTasks} alt="Tasks grouped into overdue, today and upcoming" /></div>
+				<div data-reveal style="--i:2"><Phone shot={phoneAgenda} alt="The agenda with today's and tomorrow's events" /></div>
+			</div>
+		</section>
+
+		<section class="yours">
+			<div class="words centred" data-reveal>
+				<h2 class="headline">Your server, or none.</h2>
+				<p class="lead">Sync with Nextcloud, OpenCloud or any WebDAV server. Tasks and events speak CalDAV, contacts CardDAV.</p>
+			</div>
+			<div class="route" data-reveal role="img" aria-label="Computer and phone syncing through your own server">
+				<span class="node">Computer</span>
+				<span class="wire"><i></i></span>
+				<span class="node server">Your server</span>
+				<span class="wire back"><i></i></span>
+				<span class="node">Phone</span>
+			</div>
+			<ul class="facts">
+				<li data-reveal>
+					<h3>No account</h3>
+					<p>Point it at a folder and write. Nothing to sign up for.</p>
+				</li>
+				<li data-reveal style="--i:1">
+					<h3>Nothing extra in the folder</h3>
+					<p>The search index and settings live with the app, not between your notes.</p>
+				</li>
+				<li data-reveal style="--i:2">
+					<h3>Nothing overwritten</h3>
+					<p>Edits from two devices are merged. When they can't be, you keep both.</p>
+				</li>
+			</ul>
+		</section>
+
+		<section class="close">
+			<div class="close-mark" data-reveal><img src="/stone.webp" alt="" width="900" height="868" loading="lazy" /></div>
+			<h2 class="headline" data-reveal>Start with a folder.</h2>
+			<a class="pill" href={SOURCE} rel="noopener" data-reveal style="--i:1">Get the source</a>
+			<p data-reveal style="--i:2">macOS, Windows, Linux, iOS and Android</p>
+		</section>
+	</main>
+</Layout>
+
+<script>
+	const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+	/** Runs once, when the element first comes into view. */
+	function onSight(selector: string, run: (el: HTMLElement) => void, rootMargin = '0px 0px -10% 0px') {
+		const seen = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					if (!entry.isIntersecting) continue;
+					seen.unobserve(entry.target);
+					run(entry.target as HTMLElement);
+				}
+			},
+			{ rootMargin },
+		);
+		document.querySelectorAll<HTMLElement>(selector).forEach((el) => seen.observe(el));
+	}
+
+	onSight('[data-reveal]', (el) => el.classList.add('in'));
+
+	onSight('[data-count]', (el) => {
+		if (calm.matches) return;
+		const end = Number(el.dataset.count);
+		const start = performance.now();
+		const step = (now: number) => {
+			const t = Math.min(1, (now - start) / 1400);
+			el.textContent = String(Math.round(end * (1 - (1 - t) ** 4)));
+			if (t < 1) requestAnimationFrame(step);
+		};
+		requestAnimationFrame(step);
+	});
+
+	// The window leans back until it is scrolled to, and the phones drift at their own pace.
+	const stage = document.querySelector<HTMLElement>('[data-scroll]');
+	const trio = document.querySelector<HTMLElement>('.trio');
+	let queued = false;
+	const clamp = (n: number) => Math.min(1, Math.max(0, n));
+	const update = () => {
+		queued = false;
+		if (calm.matches) return;
+		if (stage) {
+			const top = stage.getBoundingClientRect().top;
+			stage.style.setProperty('--t', clamp((innerHeight - top) / (innerHeight * 0.85)).toFixed(3));
+		}
+		if (trio) {
+			const top = trio.getBoundingClientRect().top;
+			trio.style.setProperty('--t', clamp((innerHeight - top) / (innerHeight + trio.offsetHeight)).toFixed(3));
+		}
+	};
+	const queue = () => {
+		if (!queued) requestAnimationFrame(update);
+		queued = true;
+	};
+	addEventListener('scroll', queue, { passive: true });
+	addEventListener('resize', queue);
+	update();
+
+	// The stone turns a little towards the pointer.
+	const mark = document.querySelector<HTMLElement>('[data-tilt]');
+	if (mark && matchMedia('(pointer: fine)').matches) {
+		addEventListener('pointermove', (e) => {
+			if (calm.matches || scrollY > innerHeight) return;
+			mark.style.setProperty('--ry', `${(e.clientX / innerWidth - 0.5) * 24}deg`);
+			mark.style.setProperty('--rx', `${(0.3 - e.clientY / innerHeight) * 18}deg`);
+		});
+	}
+
+	// Light and dark take turns until the visitor picks one.
+	const themed = document.querySelector('[data-themed]');
+	const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme]');
+	const show = (theme: string) => {
+		themed?.classList.toggle('dark', theme === 'dark');
+		buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === theme)));
+	};
+	let timer = 0;
+	buttons.forEach((b) =>
+		b.addEventListener('click', () => {
+			clearInterval(timer);
+			show(b.dataset.theme ?? 'light');
+		}),
+	);
+	if (!calm.matches) {
+		timer = window.setInterval(() => show(themed?.classList.contains('dark') ? 'light' : 'dark'), 4200);
+	}
+</script>
+
+<style>
+	section {
+		padding-inline: var(--gutter);
+	}
+
+	.words {
+		display: flex;
+		flex-direction: column;
+		gap: 22px;
+	}
+
+	.centred {
+		align-items: center;
+		text-align: center;
+	}
+
+	/* Hero */
+	.hero {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		padding-top: clamp(104px, 13vh, 150px);
+		text-align: center;
+	}
+
+	.mark {
+		width: clamp(120px, 17vh, 190px);
+		margin-bottom: clamp(24px, 4vh, 44px);
+		transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+		transition: transform 600ms var(--ease);
+	}
+
+	.caret {
+		display: inline-block;
+		width: 0.065em;
+		height: 0.82em;
+		margin-left: 0.08em;
+		border-radius: 1em;
+		background: var(--caret);
+		vertical-align: -0.06em;
+		animation: blink 1.15s steps(1) infinite;
+	}
+
+	@keyframes blink {
+		50% {
+			opacity: 0;
+		}
+	}
+
+	.hero .lead {
+		margin-top: 26px;
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 12px 28px;
+		margin-top: 34px;
+	}
+
+	.more {
+		font-weight: 550;
+		transition: opacity 150ms;
+	}
+
+	.more:hover {
+		opacity: 0.55;
+	}
+
+	.rise {
+		animation: rise 1.2s var(--ease) backwards;
+		animation-delay: calc(350ms + var(--i) * 100ms);
+	}
+
+	@keyframes rise {
+		from {
+			opacity: 0;
+			translate: 0 34px;
+		}
+	}
+
+	.stage {
+		--t: 1;
+		position: relative;
+		width: min(100%, 1100px);
+		margin-top: clamp(56px, 9vh, 104px);
+		perspective: 1600px;
+	}
+
+	.themed {
+		transform: rotateX(calc((1 - var(--t)) * 22deg)) scale(calc(0.92 + var(--t) * 0.08));
+		transform-origin: 50% 0;
+	}
+
+	.stage-phone {
+		position: absolute;
+		right: -1.5%;
+		bottom: -7%;
+		width: 21%;
+		translate: 0 calc((1 - var(--t)) * 30%);
+	}
+
+	.themes {
+		display: flex;
+		gap: 4px;
+		margin-top: clamp(48px, 7vw, 88px);
+		padding: 4px;
+		border-radius: 999px;
+		background: rgb(21 23 26 / 0.07);
+	}
+
+	.themes button {
+		height: 36px;
+		padding: 0 20px;
+		border: 0;
+		border-radius: 999px;
+		background: none;
+		color: var(--mute);
+		font: inherit;
+		font-size: 14px;
+		font-weight: 550;
+		cursor: pointer;
+		transition:
+			background-color 300ms var(--ease),
+			color 300ms,
+			box-shadow 300ms;
+	}
+
+	.themes button[aria-pressed='true'] {
+		background: #fff;
+		color: var(--ink);
+		box-shadow: 0 1px 4px rgb(21 23 26 / 0.14);
+	}
+
+	/* Files */
+	.files {
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+		align-items: center;
+		gap: clamp(32px, 6vw, 96px);
+		width: min(100%, 1280px);
+		margin-inline: auto;
+		padding-block: clamp(110px, 16vw, 220px);
+	}
+
+	.files .headline {
+		font-size: clamp(2.4rem, 4.4vw, 4rem);
+	}
+
+	.pair {
+		position: relative;
+		padding: 0 clamp(96px, 12vw, 180px) 48px 0;
+	}
+
+	.file {
+		margin: 0;
+		overflow: hidden;
+		border-radius: 20px;
+		background: var(--slate);
+		color: #d9d8d4;
+		box-shadow: 0 50px 90px -50px rgb(21 23 26 / 0.7);
+	}
+
+	.file figcaption {
+		padding: 16px 22px;
+		border-bottom: 1px solid rgb(255 255 255 / 0.09);
+		color: #9a9b9e;
+		font-size: 13px;
+	}
+
+	.file pre {
+		margin: 0;
+		padding: 20px clamp(56px, 6vw, 88px) 26px 22px;
+		overflow: hidden;
+		font: 12.5px/1.75 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+	}
+
+	.file code {
+		display: block;
+		font: inherit;
+	}
+
+	.file code span {
+		display: block;
+		white-space: pre-wrap;
+		min-height: 1.75em;
+	}
+
+	/* Lines arrive one by one, as if typed out of the folder. */
+	:global(.js) .file code span {
+		opacity: 0;
+		transition: opacity 500ms;
+		transition-delay: calc(var(--i) * 45ms);
+	}
+
+	:global(.js) .file.in code span {
+		opacity: 1;
+	}
+
+	.file .head {
+		color: #fff;
+		font-weight: 700;
+	}
+
+	.file .meta {
+		color: #e8a46a;
+	}
+
+	.file .rule {
+		color: #6d6f73;
+	}
+
+	.pair-phone {
+		position: absolute;
+		right: 0;
+		bottom: 0;
+		width: clamp(170px, 19vw, 250px);
+	}
+
+	/* Search */
+	.search {
+		margin-inline: clamp(8px, 1.4vw, 20px);
+		padding-block: clamp(80px, 11vw, 160px) clamp(32px, 6vw, 96px);
+		border-radius: clamp(24px, 3.5vw, 48px);
+		background: var(--slate);
+		color: #fff;
+	}
+
+	.search .lead {
+		color: #9a9b9e;
+	}
+
+	.figure {
+		display: flex;
+		align-items: baseline;
+		gap: 0.08em;
+		background: linear-gradient(#fff 35%, #6b7077);
+		background-clip: text;
+		color: transparent;
+		font-size: clamp(7rem, 24vw, 19rem);
+		font-variant-numeric: tabular-nums;
+		font-weight: 600;
+		letter-spacing: -0.065em;
+		line-height: 0.85;
+	}
+
+	.figure small {
+		font-size: 0.28em;
+		letter-spacing: -0.03em;
+	}
+
+	.search-shot {
+		width: min(100%, 1100px);
+		margin: clamp(56px, 8vw, 110px) auto 0;
+	}
+
+	/* Pocket */
+	.pocket {
+		padding-block: clamp(110px, 16vw, 220px) 0;
+		overflow: clip;
+	}
+
+	.trio {
+		--t: 0.5;
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 300px));
+		justify-content: center;
+		align-items: start;
+		gap: clamp(10px, 3vw, 48px);
+		margin-top: clamp(56px, 8vw, 104px);
+	}
+
+	.trio > div:nth-child(1) {
+		transform: translateY(calc(90px - var(--t) * 90px));
+	}
+
+	.trio > div:nth-child(2) {
+		transform: translateY(calc(var(--t) * -40px));
+	}
+
+	.trio > div:nth-child(3) {
+		transform: translateY(calc(150px - var(--t) * 170px));
+	}
+
+	/* Yours */
+	.yours {
+		width: min(100%, 1200px);
+		margin-inline: auto;
+		padding-block: clamp(120px, 16vw, 220px);
+	}
+
+	.route {
+		display: flex;
+		align-items: center;
+		max-width: 900px;
+		margin: clamp(56px, 8vw, 96px) auto;
+		font-size: clamp(12px, 1.5vw, 16px);
+		font-weight: 550;
+		text-align: center;
+	}
+
+	.node {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: clamp(76px, 15vw, 160px);
+		height: clamp(56px, 9vw, 100px);
+		border-radius: 18px;
+		background: var(--card);
+		box-shadow:
+			0 0 0 1px var(--line),
+			0 24px 40px -28px rgb(21 23 26 / 0.45);
+	}
+
+	.server {
+		height: clamp(76px, 13vw, 140px);
+		background: var(--slate);
+		color: #fff;
+	}
+
+	.wire {
+		position: relative;
+		height: 1px;
+		flex: 1;
+		background: var(--line);
+	}
+
+	.wire i {
+		position: absolute;
+		top: -2px;
+		width: 34px;
+		height: 5px;
+		border-radius: 999px;
+		background: var(--caret);
+		animation: travel 2.4s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+	}
+
+	.back i {
+		animation-direction: reverse;
+		animation-delay: -1.2s;
+	}
+
+	@keyframes travel {
+		from {
+			left: 0;
+			opacity: 0;
+		}
+		20%,
+		80% {
+			opacity: 1;
+		}
+		to {
+			left: calc(100% - 34px);
+			opacity: 0;
+		}
+	}
+
+	.facts {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 16px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.facts li {
+		padding: 28px;
+		border-radius: 20px;
+		background: var(--card);
+		box-shadow: 0 0 0 1px var(--line);
+	}
+
+	.facts h3 {
+		margin-bottom: 8px;
+		font-size: 1.15rem;
+		font-weight: 600;
+		letter-spacing: -0.015em;
+	}
+
+	.facts p {
+		color: var(--mute);
+	}
+
+	/* Close */
+	.close {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 32px;
+		padding-block: clamp(40px, 8vw, 110px) clamp(100px, 13vw, 180px);
+		text-align: center;
+	}
+
+	.close-mark {
+		width: clamp(160px, 22vw, 280px);
+	}
+
+	.close-mark img {
+		display: block;
+		width: 100%;
+		height: auto;
+		animation: float 6s ease-in-out infinite alternate;
+	}
+
+	@keyframes float {
+		to {
+			transform: translateY(-14px);
+		}
+	}
+
+	.close p {
+		color: var(--mute);
+		font-size: 14px;
+	}
+
+	@media (max-width: 860px) {
+		.files {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.files .words {
+			align-items: center;
+			text-align: center;
+		}
+
+		/* No room beside the file, so the phone follows it. */
+		.pair {
+			padding: 0;
+		}
+
+		.file pre {
+			padding-right: 22px;
+		}
+
+		.pair-phone {
+			position: static;
+			width: min(72%, 270px);
+			margin: 24px auto 0;
+		}
+
+		.stage-phone {
+			width: 27%;
+		}
+
+		.trio {
+			grid-template-columns: repeat(3, 62vw);
+			justify-content: start;
+			overflow-x: auto;
+			scroll-snap-type: x mandatory;
+			margin-inline: calc(var(--gutter) * -1);
+			padding: 0 19vw 80px;
+			scrollbar-width: none;
+		}
+
+		.trio > div {
+			scroll-snap-align: center;
+		}
+
+		.trio > div:nth-child(n) {
+			transform: none;
+		}
+
+		.facts {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

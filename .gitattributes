@@ -1,0 +1,6 @@
+# Same bytes on every platform: fixtures are compared byte for byte and Prettier expects LF.
+* text=auto eol=lf
+*.bat text eol=crlf
+# iCalendar and vCard lines end in CRLF by definition; keep the fixtures exactly as captured.
+*.ics -text
+*.vcf -text
