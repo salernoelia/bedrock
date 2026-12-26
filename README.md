@@ -1,4 +1,4 @@
-# <img src="src-tauri/icons/128x128.png" width="44" alt=""> Bedrock
+# <img src="src-tauri/icons/128x128.png" width="44" align="absmiddle" alt=""> Bedrock
 
 Markdown notes in your own folders, on desktop and phone. Obsidian-compatible, with optional sync through your own server.
 
