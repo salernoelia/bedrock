@@ -10,6 +10,9 @@ const COPY_ICON = ICON(
   '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
 );
 const CHECK_ICON = ICON('<path d="M20 6 9 17l-5-5"/>');
+const MAXIMIZE_ICON = ICON(
+  '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/>',
+);
 
 /** Clicking a rendered construct moves the cursor into it, which reveals its source. */
 function editOnClick(el: HTMLElement, view: EditorView, offset = 0): void {
@@ -81,16 +84,49 @@ export class ImageWidget extends WidgetType {
     super();
   }
   override eq(o: ImageWidget): boolean {
-    return o.src === this.src && o.width === this.width;
+    return o.src === this.src && o.width === this.width && o.alt === this.alt;
   }
   toDOM(): HTMLElement {
+    const wrap = document.createElement("span");
+    wrap.className = "cm-image-wrap";
+    if (this.width) wrap.style.width = `${this.width}px`;
+
+    const open = (e: MouseEvent) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      wrap.dispatchEvent(
+        new CustomEvent("bedrock:view-image", {
+          bubbles: true,
+          detail: { src: this.src, alt: this.alt },
+        }),
+      );
+    };
+
     const img = document.createElement("img");
     img.className = "cm-image";
     img.src = this.src;
     img.alt = this.alt;
     img.loading = "lazy";
-    if (this.width) img.style.width = `${this.width}px`;
-    return img;
+    img.dataset.imageSrc = this.src;
+    img.dataset.imageAlt = this.alt;
+    img.addEventListener("click", open);
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cm-image-fullscreen";
+    btn.title = "View fullscreen";
+    btn.setAttribute("aria-label", "View fullscreen");
+    btn.dataset.imageSrc = this.src;
+    btn.dataset.imageAlt = this.alt;
+    btn.innerHTML = MAXIMIZE_ICON;
+    btn.addEventListener("click", open);
+
+    wrap.append(img, btn);
+    return wrap;
+  }
+  override ignoreEvent(): boolean {
+    return true;
   }
 }
 

@@ -81,7 +81,7 @@ function lineTouches(state: EditorState, from: number, to: number): boolean {
 }
 
 export function assetUrl(ctx: NoteContext, path: string): string {
-  if (/^(https?:|data:)/.test(path)) return path;
+  if (/^(https?:|data:|blob:)/.test(path)) return path;
   const abs = path.startsWith("/") || /^[A-Za-z]:/.test(path) ? path : `${ctx.root}/${path}`;
   return convertFileSrc(abs);
 }
@@ -150,7 +150,7 @@ function inlineDecorations(view: EditorView): DecorationSet {
             const alt = text(n.from + 2, node.getChild("LinkMark", "URL")?.from ?? n.from + 2);
             const show = (path: string) =>
               Decoration.widget({ widget: new ImageWidget(assetUrl(ctx, path), null, alt), side: 1 });
-            const local = /^https?:/.test(src)
+            const local = /^(https?:|data:|blob:)/.test(src)
               ? src
               : ctx.loose
                 ? `${ctx.root}/${decodeTarget(src)}`

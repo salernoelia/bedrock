@@ -13,6 +13,7 @@
   import Link from "@lucide/svelte/icons/link";
   import Hash from "@lucide/svelte/icons/hash";
   import Image from "@lucide/svelte/icons/image";
+  import ClipboardPaste from "@lucide/svelte/icons/clipboard-paste";
   import Code from "@lucide/svelte/icons/code";
   import ChevronDown from "@lucide/svelte/icons/chevron-down";
   import { command, run } from "../../commands";
@@ -25,6 +26,8 @@
     ["redo", Redo2],
     ["toggle-checkbox", SquareCheck],
     ["bullet-list", List],
+    ["insert-image", Image],
+    ["paste-image", ClipboardPaste],
     ["indent", IndentIncrease],
     ["outdent", IndentDecrease],
     ["heading", Heading],
@@ -33,7 +36,6 @@
     ["highlight", Highlighter],
     ["insert-wikilink", Brackets],
     ["insert-tag", Hash],
-    ["insert-image", Image],
     ["insert-link", Link],
     ["code", Code],
   ] as const;

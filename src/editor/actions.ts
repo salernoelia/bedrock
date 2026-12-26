@@ -16,7 +16,7 @@ import { foldAll, syntaxTree, unfoldAll } from "@codemirror/language";
 import { openSearchPanel } from "@codemirror/search";
 import { EditorSelection, type ChangeSpec, type EditorState } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
-import { app, focusedTab, openLink, openSwitcherForTag, type OpenMode } from "../lib/app.svelte";
+import { app, focusedTab, notify, openLink, openSwitcherForTag, type OpenMode } from "../lib/app.svelte";
 import { editors, type EditorHandle } from "./registry";
 import { newTable, runTableOp } from "./tableEditor";
 import { webUrl } from "../lib/url";
@@ -98,6 +98,35 @@ export function insertImage(): void {
     h.view.focus();
   });
   input.click();
+}
+
+/** Pastes image(s) from the system clipboard into the focused note. */
+export async function pasteImage(): Promise<void> {
+  const h = focusedEditor();
+  if (!h) return;
+  if (!navigator.clipboard?.read) {
+    notify("Clipboard image paste is not supported here", true);
+    return;
+  }
+  let items: ClipboardItems;
+  try {
+    items = await navigator.clipboard.read();
+  } catch {
+    notify("Could not read clipboard image", true);
+    return;
+  }
+  let found = 0;
+  for (const item of items) {
+    const type = item.types.find((t) => t.startsWith("image/"));
+    if (!type) continue;
+    const blob = await item.getType(type);
+    const rawExt = (type.split("/")[1] ?? "png").split("+")[0] ?? "png";
+    const ext = rawExt === "jpeg" ? "jpg" : rawExt.replace(/[^a-z0-9]/gi, "").toLowerCase() || "png";
+    await h.attach(new File([blob], `image.${ext}`, { type }));
+    found++;
+  }
+  if (!found) notify("No image in clipboard");
+  h.view.focus();
 }
 
 /** Markdown web link: wraps the selection as the label with the caret in the address; a selected URL becomes the

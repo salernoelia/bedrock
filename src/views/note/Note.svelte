@@ -107,9 +107,11 @@
       }),
     );
     if (data === undefined) return null;
-    // The clipboard and the phone's camera call every picture "image".
+    // The clipboard and the phone's camera call every picture "image" or "blob".
     const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "");
-    const name = /^(image\.\w+)?$/.test(file.name) ? `Image ${stamp}.${file.type.split("/")[1] ?? "png"}` : file.name;
+    const rawExt = (file.type.split("/")[1] ?? "png").split("+")[0] ?? "png";
+    const ext = rawExt === "jpeg" ? "jpg" : rawExt.replace(/[^a-z0-9]/gi, "").toLowerCase() || "png";
+    const name = /^((image|blob)(\.\w+)?)?$/.test(file.name) ? `Image ${stamp}.${ext}` : file.name;
     const saved = await attempt(commands.attachmentSave(name, data));
     if (!saved) return null;
     return `![[${await commands.linkText(saved).catch(() => saved)}]]`;

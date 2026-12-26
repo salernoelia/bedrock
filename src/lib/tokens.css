@@ -103,6 +103,10 @@
   --shadow: 0 12px 32px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.05);
   --shadow-low: 0 1px 2px rgb(0 0 0 / 0.06);
   --scrim: rgb(0 0 0 / 0.25);
+  --viewer-bg: rgb(0 0 0 / 0.92);
+  --viewer-fg: #f4f4f4;
+  --viewer-surface: rgb(255 255 255 / 0.14);
+  --viewer-surface-hover: rgb(255 255 255 / 0.24);
 }
 
 :root[data-theme="dark"] {

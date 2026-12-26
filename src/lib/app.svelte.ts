@@ -43,7 +43,8 @@ export type Overlay =
   | { kind: "settings" }
   | { kind: "directories" }
   | { kind: "tabs" }
-  | { kind: "templates"; mode: "insert" | "new" };
+  | { kind: "templates"; mode: "insert" | "new" }
+  | { kind: "image"; src: string; alt: string };
 
 /** A question asked on top of whatever is open, so the overlay underneath keeps its state. */
 export type Dialog =
@@ -483,4 +484,10 @@ export async function deletePath(path: string): Promise<void> {
 
 export function openSwitcherForTag(tag: string): void {
   app.overlay = { kind: "switcher", tag };
+}
+
+/** Opens an image in the fullscreen viewer overlay. */
+export function openImageViewer(src: string, alt = ""): void {
+  hideKeyboard();
+  app.overlay = { kind: "image", src, alt };
 }

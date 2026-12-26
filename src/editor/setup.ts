@@ -26,7 +26,7 @@ import {
 } from "@codemirror/view";
 import { completionSources } from "./complete";
 import { hangingIndent } from "./hanging";
-import { app } from "../lib/app.svelte";
+import { app, openImageViewer } from "../lib/app.svelte";
 import type { TextEdit_Serialize as TextEdit } from "../lib/bindings";
 import { keyboard, onKeyboardShown, TOOLBAR } from "../lib/keyboard.svelte";
 import { decodeTarget } from "../lib/url";
@@ -85,6 +85,20 @@ export function minimalChange(oldText: string, newText: string): { from: number;
   return { from: start, to: endOld, insert: newText.slice(start, endNew) };
 }
 
+/** Extracts all pasted or dropped files, falling back to `items` where WebKit/mobile leave `files` empty. */
+export function filesFromDataTransfer(dt: DataTransfer | null | undefined): File[] {
+  if (!dt) return [];
+  const files = [...(dt.files ?? [])];
+  if (files.length) return files;
+  const fromItems: File[] = [];
+  for (const item of [...(dt.items ?? [])]) {
+    if (item.kind !== "file") continue;
+    const f = item.getAsFile();
+    if (f) fromItems.push(f);
+  }
+  return fromItems;
+}
+
 const URL_RE = /^https?:\/\/\S+$/;
 
 export function createEditor(o: EditorOptions): Editor {
@@ -114,10 +128,13 @@ export function createEditor(o: EditorOptions): Editor {
       return true;
     },
     paste(e, view) {
-      const file = [...(e.clipboardData?.files ?? [])][0];
-      if (file) {
+      const files = filesFromDataTransfer(e.clipboardData);
+      if (files.length) {
         e.preventDefault();
-        void o.onPasteFile(file).then((link) => link && view.dispatch(view.state.replaceSelection(link)));
+        void Promise.all(files.map((f) => o.onPasteFile(f))).then((links) => {
+          const text = links.filter((l): l is string => !!l).join("\n");
+          if (text) view.dispatch(view.state.replaceSelection(text));
+        });
         return true;
       }
       const text = e.clipboardData?.getData("text/plain") ?? "";
@@ -131,11 +148,14 @@ export function createEditor(o: EditorOptions): Editor {
       return false;
     },
     drop(e, view) {
-      const file = [...(e.dataTransfer?.files ?? [])][0];
-      if (!file) return false;
+      const files = filesFromDataTransfer(e.dataTransfer);
+      if (!files.length) return false;
       e.preventDefault();
       const pos = view.posAtCoords({ x: e.clientX, y: e.clientY }) ?? view.state.selection.main.head;
-      void o.onPasteFile(file).then((link) => link && view.dispatch({ changes: { from: pos, insert: link } }));
+      void Promise.all(files.map((f) => o.onPasteFile(f))).then((links) => {
+        const text = links.filter((l): l is string => !!l).join("\n");
+        if (text) view.dispatch({ changes: { from: pos, insert: text } });
+      });
       return true;
     },
     focus() {
@@ -206,6 +226,11 @@ export function createEditor(o: EditorOptions): Editor {
   // Settings that change rendering (link dates) redraw every editor.
   const redraw = () => view.dispatch({ effects: refresh.of(null) });
   window.addEventListener("bedrock:redraw", redraw);
+  const onViewImage = (e: Event) => {
+    const detail = (e as CustomEvent<{ src: string; alt: string }>).detail;
+    if (detail?.src) openImageViewer(detail.src, detail.alt ?? "");
+  };
+  view.dom.addEventListener("bedrock:view-image", onViewImage);
   // When the keyboard rises the editor shrinks under the caret; bring the caret back into view.
   const stopKeyboard = onKeyboardShown(() => {
     if (!view.hasFocus) return;
@@ -272,6 +297,7 @@ export function createEditor(o: EditorOptions): Editor {
     },
     destroy() {
       window.removeEventListener("bedrock:redraw", redraw);
+      view.dom.removeEventListener("bedrock:view-image", onViewImage);
       stopKeyboard();
       view.destroy();
     },

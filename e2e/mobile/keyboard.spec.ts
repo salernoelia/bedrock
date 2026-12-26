@@ -95,3 +95,32 @@ test("table cells get their own bar, and it keeps what was being typed", async (
   expect(await noteText(page), "select all stays in the cell").toContain("# Welcome");
   await expect.poll(() => noteText(page)).toMatch(/typed \|\n\|\s+\|\s+\|/);
 });
+
+test("mobile bar over keyboard has visible insert and paste image options", async ({ page }) => {
+  const b64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+  await page.evaluate((data) => {
+    const bin = atob(data);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const blob = new Blob([bytes], { type: "image/png" });
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        read: async () => [{ types: ["image/png"], getType: async () => blob }],
+      },
+    });
+  }, b64);
+
+  await openNote(page, "Beta");
+  await caretAtEnd(page);
+  await showKeyboard(page);
+
+  const insertBtn = toolbar(page).getByRole("button", { name: "Insert image" });
+  const pasteBtn = toolbar(page).getByRole("button", { name: "Paste image from clipboard" });
+  await expect(insertBtn).toBeVisible();
+  await expect(pasteBtn).toBeVisible();
+
+  await pasteBtn.tap();
+  await expect.poll(() => noteText(page)).toMatch(/!\[\[Image [\d-]+\.png\]\]/);
+  await expect(editor(page)).toBeFocused();
+});

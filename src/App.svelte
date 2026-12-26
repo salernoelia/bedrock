@@ -13,6 +13,7 @@
   import Templates from "./overlays/Templates.svelte";
   import Tabs from "./overlays/Tabs.svelte";
   import Notices from "./overlays/Notices.svelte";
+  import ImageViewer from "./overlays/ImageViewer.svelte";
   import Menu from "./lib/ui/Menu.svelte";
   import { installLongPress } from "./lib/longpress";
   import { menu } from "./lib/menu.svelte";
@@ -74,6 +75,8 @@
   <Templates mode={overlay.mode} />
 {:else if overlay?.kind === "tabs"}
   <Tabs />
+{:else if overlay?.kind === "image"}
+  <ImageViewer src={overlay.src} alt={overlay.alt} />
 {/if}
 
 {#if app.dialog}

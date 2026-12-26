@@ -1,7 +1,7 @@
 // The editor's context menu: link actions, clipboard, formatting.
 
 import type { EditorView } from "@codemirror/view";
-import { app, openLink, openSwitcherForTag } from "../lib/app.svelte";
+import { app, openImageViewer, openLink, openSwitcherForTag } from "../lib/app.svelte";
 import { separator, showMenu, type MenuItem } from "../lib/menu.svelte";
 import { decodeTarget } from "../lib/url";
 import { run } from "../commands";
@@ -13,7 +13,13 @@ export function editorMenu(e: MouseEvent, view: EditorView, path: string): void 
   if (sel.empty || pos < sel.from || pos > sel.to) view.dispatch({ selection: { anchor: pos } });
   const found = linkAt(view.state, pos);
   const hasSelection = !view.state.selection.main.empty;
+  const imageEl = (e.target as HTMLElement).closest<HTMLElement>("[data-image-src]");
   const items: MenuItem[] = [];
+  if (imageEl?.dataset.imageSrc) {
+    const src = imageEl.dataset.imageSrc;
+    const alt = imageEl.dataset.imageAlt ?? "";
+    items.push({ label: "View image fullscreen", run: () => openImageViewer(src, alt) }, separator);
+  }
   if (found?.link !== undefined) {
     const target = decodeTarget(found.link);
     items.push(
@@ -41,6 +47,8 @@ export function editorMenu(e: MouseEvent, view: EditorView, path: string): void 
       label: "Paste",
       run: async () => view.dispatch(view.state.replaceSelection(await navigator.clipboard.readText())),
     },
+    { label: "Paste image", run: () => run("paste-image") },
+    { label: "Insert image", run: () => run("insert-image") },
     { label: "Select all", run: () => view.dispatch({ selection: { anchor: 0, head: view.state.doc.length } }) },
     separator,
     { label: "Bold", run: () => run("bold") },

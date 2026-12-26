@@ -344,6 +344,13 @@ export const commandList: Command[] = [
     when: inEditor,
     run: ed.insertImage,
   },
+  {
+    id: "paste-image",
+    title: "Paste image from clipboard",
+    keywords: "paste clipboard photo picture screenshot",
+    when: inEditor,
+    run: ed.pasteImage,
+  },
   { id: "insert-date", title: "Insert today's date", when: inEditor, run: () => ed.insertNow("date") },
   { id: "insert-time", title: "Insert current time", when: inEditor, run: () => ed.insertNow("time") },
   {
